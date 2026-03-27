@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Intervibe</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body id="app-body">
+    <div class="app-shell">
+      <header class="hero">
+        <div class="hero-brand">
+          <div class="hero-logo-frame">
+            <img class="hero-logo" src="/img/intervibe_logo.png" alt="Intervibe" />
+          </div>
+          <p class="eyebrow">Indoor Running + Spinning</p>
+          <p class="hero-copy">
+            Build interval workouts, color-code intensity, and line up Spotify tracks that match the effort.
+          </p>
+        </div>
+        <div class="hero-actions">
+          <button id="build-view-button" class="ghost active" type="button">Edit Mode</button>
+          <button id="run-view-button" class="primary" type="button">Go-Time</button>
+        </div>
+      </header>
+
+      <main>
+        <section id="builder-view" class="panel-grid">
+          <section class="panel panel-main">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">Workout Structure</p>
+                <h2>Design the class</h2>
+              </div>
+              <div class="stats-pill" id="total-duration-pill">Total 30:00</div>
+            </div>
+
+            <div class="builder-controls">
+              <label class="field">
+                <span>Total time</span>
+                <div class="time-group">
+                  <input id="total-minutes" type="number" min="1" max="180" value="30" />
+                  <small>minutes</small>
+                </div>
+              </label>
+
+              <label class="field">
+                <span>Main intervals</span>
+                <input id="main-interval-count" type="number" min="1" max="30" value="4" />
+              </label>
+
+              <div class="button-row">
+                <button id="rebuild-button" class="secondary" type="button">Rebuild Timeline</button>
+              </div>
+            </div>
+
+            <div class="timeline-wrap">
+              <div class="profile-wrap">
+                <div class="timeline-topline">
+                  <span>Workout profile</span>
+                  <span id="timeline-summary">Drag bars to change level and divider lines to change time</span>
+                </div>
+                <div id="intensity-profile" class="intensity-profile" aria-label="Workout intensity profile editor"></div>
+              </div>
+            </div>
+
+            <section class="panel-subsection">
+              <div class="subsection-heading">
+                <h3>Intervals</h3>
+                <p>Drag the dividers or fine tune exact minutes and seconds below.</p>
+              </div>
+              <div id="interval-list" class="interval-list"></div>
+            </section>
+          </section>
+
+          <aside class="panel panel-side">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">Spotify Match</p>
+                <h2>Track Assignments</h2>
+              </div>
+              <div id="spotify-status" class="status-badge">Checking Spotify</div>
+            </div>
+            <section id="spotify-playback-card" class="auth-card">
+              <div class="subsection-heading">
+                <div>
+                  <h3>Spotify Playback</h3>
+                  <p id="spotify-user-copy">Sign in with Premium to play workouts in the browser or on another Spotify device.</p>
+                </div>
+                <button id="spotify-playback-toggle" class="ghost icon-button hidden" type="button" aria-label="Collapse Spotify playback">
+                  <svg class="caret-icon" viewBox="0 0 20 20" aria-hidden="true">
+                    <path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                  </svg>
+                </button>
+              </div>
+              <div id="spotify-playback-body" class="auth-card-body">
+                <div class="button-row">
+                  <button id="spotify-login-button" class="primary" type="button">Login With Spotify</button>
+                  <button id="spotify-logout-button" class="ghost hidden" type="button">Logout</button>
+                  <button id="connect-browser-player-button" class="secondary hidden" type="button">Connect Browser Player</button>
+                </div>
+                <label class="field hidden" id="device-picker-field">
+                  <span>Playback device</span>
+                  <select id="playback-device-select"></select>
+                </label>
+                <div class="button-row hidden" id="device-actions">
+                  <button id="refresh-devices-button" class="ghost" type="button">Refresh Devices</button>
+                </div>
+              </div>
+            </section>
+            <section class="auth-card">
+              <div class="subsection-heading">
+                <div>
+                  <h3>Playlist Assign</h3>
+                  <p>Pick one playlist and Intervibe will assign its first songs to the workout intervals in order.</p>
+                </div>
+              </div>
+              <label class="field hidden" id="playlist-picker-field">
+                <span>Playlist from your library</span>
+                <select id="playlist-select"></select>
+              </label>
+              <div class="button-row hidden" id="playlist-actions">
+                <button id="refresh-playlists-button" class="ghost" type="button">Refresh Playlists</button>
+              </div>
+            </section>
+            <div id="song-list" class="song-list"></div>
+          </aside>
+        </section>
+
+        <section id="runtime-view" class="runtime hidden">
+          <div class="runtime-topbar">
+            <button id="back-to-edit-button" class="ghost" type="button">Back to Edit</button>
+            <div class="button-row">
+              <button id="fullscreen-button" class="ghost" type="button">Fullscreen</button>
+              <button id="reset-run-button" class="secondary" type="button">Stop And Reset</button>
+              <button id="start-run-button" class="primary" type="button">Start Workout</button>
+            </div>
+          </div>
+          <button id="fullscreen-exit-button" class="ghost fullscreen-exit-button" type="button">Exit Fullscreen</button>
+
+          <div class="runtime-layout">
+            <div class="runtime-meta">
+              <div class="runtime-card">
+                <span>Overall remaining</span>
+                <strong id="overall-remaining">30:00</strong>
+              </div>
+              <div class="runtime-card">
+                <span>Elapsed</span>
+                <strong id="overall-elapsed">00:00</strong>
+              </div>
+              <div class="runtime-card">
+                <span>Current interval</span>
+                <strong id="runtime-interval-name">Warm-up</strong>
+              </div>
+              <div class="runtime-card">
+                <span>Up next</span>
+                <strong id="runtime-next-interval">Interval 1</strong>
+              </div>
+            </div>
+
+            <div class="runtime-center">
+              <div class="ring-wrap">
+                <svg id="countdown-ring" class="countdown-ring" viewBox="0 0 240 240" aria-hidden="true">
+                  <circle class="ring-track" cx="120" cy="120" r="96"></circle>
+                  <circle id="ring-progress" class="ring-progress" cx="120" cy="120" r="96"></circle>
+                </svg>
+                <div class="ring-content">
+                  <p class="eyebrow">Current interval</p>
+                  <div id="interval-countdown" class="interval-countdown">05:00</div>
+                  <p id="runtime-interval-duration" class="ring-subcopy">5:00 total</p>
+                </div>
+              </div>
+              <div id="runtime-profile" class="runtime-profile" aria-label="Workout profile overview"></div>
+              <div class="runtime-song-row">
+                <div id="runtime-song-card" class="runtime-song-card"></div>
+                <div class="runtime-nav-row">
+                  <button id="previous-interval-button" class="ghost runtime-nav-button" type="button" aria-label="Previous interval">Previous interval</button>
+                  <button id="next-interval-button" class="ghost runtime-nav-button" type="button" aria-label="Next interval">Next interval</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="runtime-sidebar">
+              <div class="runtime-card runtime-card-large">
+                <span>Workout cue</span>
+                <strong id="runtime-coach-cue">Set your class, then press start.</strong>
+              </div>
+              <div id="runtime-upcoming" class="upcoming-list"></div>
+            </div>
+          </div>
+
+          <canvas id="confetti-canvas" class="confetti hidden"></canvas>
+        </section>
+      </main>
+    </div>
+
+    <div id="song-search-modal" class="modal hidden" aria-hidden="true">
+      <div id="song-search-backdrop" class="modal-backdrop"></div>
+      <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="song-search-title">
+        <div class="modal-header">
+          <div>
+            <p class="eyebrow">Spotify Search</p>
+            <h3 id="song-search-title">Search for song</h3>
+          </div>
+          <button id="song-search-close" class="ghost" type="button">Close</button>
+        </div>
+        <form id="song-search-form" class="modal-search-row">
+          <input id="song-search-input" type="search" placeholder="Search for a song or artist" autocomplete="off" />
+          <button class="primary" type="submit">Search</button>
+        </form>
+        <div id="song-search-results" class="search-results"></div>
+      </div>
+    </div>
+
+    <script src="https://sdk.scdn.co/spotify-player.js"></script>
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>

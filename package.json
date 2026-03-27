@@ -1,0 +1,9 @@
+{
+  "name": "intervibe",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Workout interval planner with Spotify-powered song suggestions",
+  "scripts": {
+    "start": "node server.js"
+  }
+}
